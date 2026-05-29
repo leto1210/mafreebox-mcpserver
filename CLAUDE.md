@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Build**: `npm run build` — compiles TypeScript (`src/`) to `dist/`
 - **Dev**: `npm run dev` — tsx watch mode (auto-recompile on save)
 - **Start**: `npm start` — runs `node dist/index.js` (production)
-- **Test**: `npm test` — runs build + node test runner (27/27 tests passing)
+- **Test**: `npm test` — runs build + node test runner (32/32 tests passing)
 - No linting configured (no ESLint/Prettier)
 
 ## Architecture
@@ -18,28 +18,28 @@ MCP (Model Context Protocol) server that bridges Claude Desktop to a **Freebox**
 Claude Desktop → (MCP stdio) → Node.js process → (HTTP) → Freebox OS API v8+
 ```
 
-### Source Structure (v1.4.0)
-- **`src/index.ts`** — MCP server entry point: defines 89 tools with JSON schemas, handles `ListTools`/`CallTool` requests, delegates all logic to `FreeboxClient`. All tool responses use a `safe()` error wrapper.
-- **`src/freeboxClient.ts`** — Freebox API client: auth flow, session management, model detection, capability caching, 70+ endpoint methods. `ensureSession()` is called before every API request.
-- **`src/freeboxClient.test.ts`** — Comprehensive test suite (27 tests): auth flow, session retry, timeout handling, JSON safety, model detection, caching, Phase 4-8 features.
+### Source Structure (v1.5.0)
+- **`src/index.ts`** — MCP server entry point: defines 116 tools with JSON schemas, handles `ListTools`/`CallTool` requests, delegates all logic to `FreeboxClient`. All tool responses use a `safe()` error wrapper.
+- **`src/freeboxClient.ts`** — Freebox API client: auth flow, session management, model detection, capability caching, 90+ endpoint methods. `ensureSession()` is called before every API request.
+- **`src/freeboxClient.test.ts`** — Comprehensive test suite (32 tests): auth flow, session retry, timeout handling, JSON safety, model detection, caching, Phase 4-11 features.
 
-### Tool Coverage (89 total)
+### Tool Coverage (116 total)
 
 | Category | Tools | Phase | Features |
 |----------|-------|-------|----------|
 | Auth | 3 | P1-2 | authorize, check, reset |
 | System | 5 | P1-3 | connection, system, capabilities, reboot, stats |
 | Network | 2 | P1 | LAN hosts, WoL |
-| WiFi | 13 | P1,P4,P8 | get config, toggle, networks, guest networks, APs, stations, planning, WPS |
-| DHCP | 6 | P1,P4 | config, dynamic, static leases (CRUD) |
-| Ports | 3 | P1 | forwarding (get, add, delete) |
+| WiFi | 18 | P1,P4,P8,P9,P11 | config, toggle, networks, guest, APs, stations, planning, WPS, BSS toggle, MAC filter, temp disable, MLO |
+| DHCP | 8 | P1,P4,P9 | config, config update, dynamic leases, static leases (CRUD) |
+| Ports | 4 | P1,P10 | forwarding (get, add, update, delete) |
 | Parental | 4 | P1,P7 | get config, list/get/update profiles |
-| VMs | 3 | P1,P3 | get, start, stop (Ultra/Delta only) |
+| VMs | 7 | P1,P3,P11 | get, start, stop, create, delete, restart, distros (Ultra/Delta only) |
 | Calls | 2 | P1 | log, missed |
 | Contacts | 5 | P1,P8 | list, get, create, update, delete |
 | Storage | 2 | P1 | storage, freeplug |
 | Downloads | 12 | P1,P4 | get, add, pause, resume, delete, stats, config, trackers, peers, files, priority |
-| File Manager | 1 | P1 | list directory |
+| File Manager | 8 | P1,P9 | list, info, mkdir, rename, move, copy, delete, hash |
 | FTP | 2 | P6 | get/set config |
 | Switch | 2 | P6 | port status, per-port stats |
 | LCD | 2 | P6 | get/set config |
@@ -49,6 +49,9 @@ Claude Desktop → (MCP stdio) → Node.js process → (HTTP) → Freebox OS API
 | VPN Client | 2 | P7 | list, connection status |
 | DMZ/Firewall | 4 | P7 | get/set DMZ, NAT rules, UPnP redirections |
 | TV/PVR | 6 | P8 | channels, bouquets, EPG, PVR config, recordings |
+| Connection Config | 4 | P10 | config, logs, IPv6, FTTH |
+| LAN Config | 2 | P10 | get/set LAN config |
+| Notifications | 1 | P10 | system notifications |
 
 ### Phases Overview
 
@@ -96,6 +99,21 @@ Claude Desktop → (MCP stdio) → Node.js process → (HTTP) → Freebox OS API
 - TV/PVR (channels, bouquets, EPG, config, recordings): 6 tools
 - Contacts CRUD (get, create, update, delete): 4 tools
 - WiFi WPS (sessions, start, stop): 3 tools
+
+**Phase 9 (v1.5.0)**: File system operations — synced from FreeboxOS-Ultra-Dashboard
+- File info, mkdir, rename, move, copy, delete, hash: 7 tools
+- Wired 3 existing client methods (DHCP dynamic leases, DHCP config update, WiFi BSS toggle)
+- Removed duplicate `getDHCPConfig()` method
+
+**Phase 10 (v1.5.0)**: Connection & network config
+- Connection config, logs, IPv6, FTTH: 4 tools
+- LAN config (get/set): 2 tools
+- Notifications: 1 tool
+- Port forwarding update: 1 tool
+
+**Phase 11 (v1.5.0)**: WiFi & VM advanced
+- WiFi MAC filter, temp disable, MLO (WiFi 7): 4 tools
+- VM create, delete, restart, distros: 4 tools
 
 ### Auth Flow (HMAC-SHA1)
 1. `freebox_authorize` → POST to Freebox, user presses `>` on LCD panel → stores `app_token` in token file
@@ -154,17 +172,17 @@ All HTTP requests flow through `performRequest()`:
 - Session lifecycle fully tested (auth, token reuse, retry)
 - Model detection and caching verified
 - Phase features tested before merging
-- 27 tests cover core flows + all Phase 4-8 features
+- 32 tests cover core flows + all Phase 4-11 features
 
 ---
 
 ## Deployment
 
-**Version**: v1.4.0  
+**Version**: v1.5.0  
 **Status**: Production-ready, zero breaking changes  
-**Stability**: All 27 tests passing, comprehensive error handling, auto-retry resilience
+**Stability**: All 32 tests passing, comprehensive error handling, auto-retry resilience
 
-Previous releases: v1.3.0 (Phase 4-5), v1.2.0 (model detection), v1.1.2 (hardening)
+Previous releases: v1.4.0 (Phase 6-8), v1.3.0 (Phase 4-5), v1.2.0 (model detection), v1.1.2 (hardening)
 
 ---
 

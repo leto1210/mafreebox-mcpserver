@@ -635,13 +635,7 @@ export class FreeboxClient {
 
   async listFiles(path: string) {
     await this.ensureSession();
-    const encoded = encodeURIComponent(Buffer.from(path).toString("base64"));
-    return this.request("GET", `/fs/ls/${encoded}`);
-  }
-
-  async getDHCPConfig() {
-    await this.ensureSession();
-    return this.request("GET", "/dhcp/config/");
+    return this.request("GET", `/fs/ls/${this.encodeFsPath(path)}`);
   }
 
   async getDHCPLeases() {
@@ -1068,6 +1062,143 @@ export class FreeboxClient {
   async getAirmediaReceivers() {
     await this.ensureSession();
     return this.request("GET", "/airmedia/receivers/");
+  }
+
+  // ─── File System (Phase 9) ───────────────────────────────────────────────
+
+  private encodeFsPath(path: string): string {
+    return encodeURIComponent(Buffer.from(path).toString("base64"));
+  }
+
+  async getFileInfo(path: string) {
+    await this.ensureSession();
+    return this.request("GET", `/fs/info/${this.encodeFsPath(path)}`);
+  }
+
+  async createDirectory(parentPath: string, dirName: string) {
+    await this.ensureSession();
+    return this.request("POST", "/fs/mkdir/", {
+      body: { parent: this.encodeFsPath(parentPath), dirname: dirName },
+    });
+  }
+
+  async renameFile(src: string, dst: string) {
+    await this.ensureSession();
+    return this.request("POST", "/fs/rename/", {
+      body: { src: this.encodeFsPath(src), dst },
+    });
+  }
+
+  async moveFiles(files: string[], dst: string) {
+    await this.ensureSession();
+    return this.request("POST", "/fs/mv/", {
+      body: { files: files.map((f) => this.encodeFsPath(f)), dst: this.encodeFsPath(dst) },
+    });
+  }
+
+  async copyFiles(files: string[], dst: string) {
+    await this.ensureSession();
+    return this.request("POST", "/fs/cp/", {
+      body: { files: files.map((f) => this.encodeFsPath(f)), dst: this.encodeFsPath(dst) },
+    });
+  }
+
+  async deleteFiles(files: string[]) {
+    await this.ensureSession();
+    return this.request("POST", "/fs/rm/", {
+      body: { files: files.map((f) => this.encodeFsPath(f)) },
+    });
+  }
+
+  async hashFile(path: string, hashType: string = "md5") {
+    await this.ensureSession();
+    return this.request("POST", "/fs/hash/", {
+      body: { src: this.encodeFsPath(path), hash_type: hashType },
+    });
+  }
+
+  // ─── Connection & Network Config (Phase 10) ────────────────────────────────
+
+  async getConnectionConfig() {
+    await this.ensureSession();
+    return this.request("GET", "/connection/config/");
+  }
+
+  async getConnectionLogs() {
+    await this.ensureSession();
+    return this.request("GET", "/connection/logs/");
+  }
+
+  async getIpv6Config() {
+    await this.ensureSession();
+    return this.request("GET", "/connection/ipv6/config/");
+  }
+
+  async getFtthInfo() {
+    await this.ensureSession();
+    return this.request("GET", "/connection/ftth/");
+  }
+
+  async getLanConfig() {
+    await this.ensureSession();
+    return this.request("GET", "/lan/config/");
+  }
+
+  async setLanConfig(config: Record<string, unknown>) {
+    await this.ensureSession();
+    return this.request("PUT", "/lan/config/", { body: config });
+  }
+
+  async getNotifications() {
+    await this.ensureSession();
+    return this.request("GET", "/notifications/");
+  }
+
+  async updatePortForwarding(id: number, rule: Record<string, unknown>) {
+    await this.ensureSession();
+    return this.request("PUT", `/fw/redir/${id}/`, { body: rule });
+  }
+
+  // ─── WiFi & VM Advanced (Phase 11) ─────────────────────────────────────────
+
+  async getWifiMacFilter() {
+    await this.ensureSession();
+    return this.request("GET", "/wifi/mac_filter/");
+  }
+
+  async getWifiTempDisableStatus() {
+    await this.ensureSession();
+    return this.request("GET", "/wifi/temp_disable/");
+  }
+
+  async setWifiTempDisable(duration: number) {
+    await this.ensureSession();
+    return this.request("POST", "/wifi/temp_disable/", { body: { duration } });
+  }
+
+  async getWifiMloConfig() {
+    await this.ensureSession();
+    return this.request("GET", "/wifi/mlo/config/");
+  }
+
+  async createVm(config: Record<string, unknown>) {
+    await this.ensureSession();
+    return this.request("POST", "/vm/", { body: config });
+  }
+
+  async deleteVm(id: number) {
+    await this.ensureSession();
+    return this.request("DELETE", `/vm/${id}/`);
+  }
+
+  async restartVm(id: number) {
+    await this.ensureSession();
+    return this.request("POST", `/vm/${id}/restart`);
+  }
+
+  async getVmDistros() {
+    await this.ensureSession();
+    return this.request("GET", "/vm/distros/");
   }
 
   isAuthorized(): boolean {

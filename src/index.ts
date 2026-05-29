@@ -915,6 +915,272 @@ const TOOLS = [
       required: ["id", "file_id", "priority"],
     },
   },
+
+  // DHCP CLEANUP (wiring existing methods)
+  {
+    name: "freebox_get_dhcp_dynamic_leases",
+    description: "Liste les baux DHCP dynamiques actifs (adresses IP attribuées automatiquement aux appareils connectés).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_update_dhcp_config",
+    description: "Met à jour la configuration du serveur DHCP (plage IP, DNS, gateway, etc.).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ip_range_start: { type: "string", description: "Début de la plage DHCP (ex: 192.168.1.10)" },
+        ip_range_end: { type: "string", description: "Fin de la plage DHCP (ex: 192.168.1.200)" },
+        dns: { type: "string", description: "Serveur DNS principal" },
+        gateway: { type: "string", description: "Passerelle par défaut" },
+        enabled: { type: "boolean", description: "Activer/désactiver le serveur DHCP" },
+      },
+      required: [],
+    },
+  },
+  {
+    name: "freebox_set_wifi_bss",
+    description: "Active ou désactive un BSS Wi-Fi spécifique (bande/SSID individuel).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        bss_id: { type: "string", description: "Identifiant du BSS Wi-Fi" },
+        enabled: { type: "boolean", description: "Activer (true) ou désactiver (false) le BSS" },
+      },
+      required: ["bss_id", "enabled"],
+    },
+  },
+
+  // FILE SYSTEM (Phase 9)
+  {
+    name: "freebox_get_file_info",
+    description: "Retourne les métadonnées d'un fichier ou dossier (taille, date de modification, type, permissions).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Chemin absolu du fichier/dossier (ex: /Disque dur/Photos/image.jpg)" },
+      },
+      required: ["path"],
+    },
+  },
+  {
+    name: "freebox_create_directory",
+    description: "Crée un nouveau répertoire sur le disque de la Freebox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        parent: { type: "string", description: "Chemin absolu du répertoire parent (ex: /Disque dur/)" },
+        dirname: { type: "string", description: "Nom du nouveau répertoire" },
+      },
+      required: ["parent", "dirname"],
+    },
+  },
+  {
+    name: "freebox_rename_file",
+    description: "Renomme un fichier ou dossier sur le disque de la Freebox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        src: { type: "string", description: "Chemin absolu du fichier/dossier à renommer" },
+        dst: { type: "string", description: "Nouveau nom (sans chemin, juste le nom)" },
+      },
+      required: ["src", "dst"],
+    },
+  },
+  {
+    name: "freebox_move_files",
+    description: "Déplace un ou plusieurs fichiers/dossiers vers un autre répertoire.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        files: {
+          type: "array",
+          items: { type: "string" },
+          description: "Liste des chemins absolus des fichiers/dossiers à déplacer",
+        },
+        dst: { type: "string", description: "Chemin absolu du répertoire de destination" },
+      },
+      required: ["files", "dst"],
+    },
+  },
+  {
+    name: "freebox_copy_files",
+    description: "Copie un ou plusieurs fichiers/dossiers vers un autre répertoire.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        files: {
+          type: "array",
+          items: { type: "string" },
+          description: "Liste des chemins absolus des fichiers/dossiers à copier",
+        },
+        dst: { type: "string", description: "Chemin absolu du répertoire de destination" },
+      },
+      required: ["files", "dst"],
+    },
+  },
+  {
+    name: "freebox_delete_files",
+    description: "Supprime un ou plusieurs fichiers/dossiers du disque de la Freebox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        files: {
+          type: "array",
+          items: { type: "string" },
+          description: "Liste des chemins absolus des fichiers/dossiers à supprimer",
+        },
+      },
+      required: ["files"],
+    },
+  },
+  {
+    name: "freebox_hash_file",
+    description: "Calcule le hash (MD5, SHA1, SHA256) d'un fichier sur le disque de la Freebox.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Chemin absolu du fichier" },
+        hash_type: { type: "string", enum: ["md5", "sha1", "sha256"], description: "Type de hash (défaut: md5)" },
+      },
+      required: ["path"],
+    },
+  },
+
+  // CONNECTION & NETWORK CONFIG (Phase 10)
+  {
+    name: "freebox_get_connection_config",
+    description: "Retourne la configuration de la connexion internet (type, adresse IP publique, DNS, proxy).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_get_connection_logs",
+    description: "Retourne les logs d'événements de connexion (connexion/déconnexion, changements d'IP).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_get_ipv6_config",
+    description: "Retourne la configuration IPv6 de la Freebox (activé, préfixe délégué, adresses).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_get_ftth_info",
+    description: "Retourne les informations de la liaison fibre FTTH (atténuation, puissance optique, état du lien).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_get_lan_config",
+    description: "Retourne la configuration du réseau local (IP, masque, mode routeur/bridge).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_set_lan_config",
+    description: "Modifie la configuration du réseau local (IP, masque, mode).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ip: { type: "string", description: "Adresse IP de la Freebox (ex: 192.168.1.254)" },
+        name: { type: "string", description: "Nom de la Freebox sur le réseau" },
+        name_dns: { type: "string", description: "Nom DNS de la Freebox" },
+        mode: { type: "string", enum: ["router", "bridge"], description: "Mode réseau" },
+      },
+      required: [],
+    },
+  },
+  {
+    name: "freebox_get_notifications",
+    description: "Retourne les notifications système de la Freebox (alertes, événements, mises à jour).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_update_port_forwarding",
+    description: "Modifie une règle de redirection de port existante.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "number", description: "Identifiant de la règle" },
+        lan_ip: { type: "string", description: "Adresse IP locale de destination (optionnel)" },
+        lan_port: { type: "number", description: "Port local de destination (optionnel)" },
+        wan_port_start: { type: "number", description: "Port WAN de début (optionnel)" },
+        wan_port_end: { type: "number", description: "Port WAN de fin (optionnel)" },
+        ip_proto: { type: "string", enum: ["tcp", "udp"], description: "Protocole (optionnel)" },
+        comment: { type: "string", description: "Commentaire descriptif (optionnel)" },
+        enabled: { type: "boolean", description: "Activer/désactiver la règle (optionnel)" },
+      },
+      required: ["id"],
+    },
+  },
+
+  // WIFI & VM ADVANCED (Phase 11)
+  {
+    name: "freebox_get_wifi_mac_filter",
+    description: "Retourne les règles de filtrage MAC Wi-Fi (liste blanche/noire d'adresses MAC autorisées).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_get_wifi_temp_disable",
+    description: "Retourne l'état de la désactivation temporaire du Wi-Fi (actif, durée restante).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_set_wifi_temp_disable",
+    description: "Désactive temporairement le Wi-Fi pour une durée donnée (en secondes).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        duration: { type: "number", description: "Durée de désactivation en secondes (ex: 3600 pour 1h)" },
+      },
+      required: ["duration"],
+    },
+  },
+  {
+    name: "freebox_get_wifi_mlo_config",
+    description: "Retourne la configuration Wi-Fi 7 MLO (Multi Link Operation) pour l'agrégation de bandes.",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+  {
+    name: "freebox_create_vm",
+    description: "Crée une nouvelle machine virtuelle sur la Freebox (Ultra/Delta uniquement).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Nom de la VM" },
+        disk_path: { type: "string", description: "Chemin du disque de la VM" },
+        disk_type: { type: "string", enum: ["qcow2", "raw"], description: "Type de disque (défaut: qcow2)" },
+        vcpus: { type: "number", description: "Nombre de vCPUs" },
+        memory: { type: "number", description: "Mémoire RAM en Mo" },
+        os: { type: "string", description: "Type d'OS (ex: debian, ubuntu)" },
+        enable_cloudinit: { type: "boolean", description: "Activer cloud-init" },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "freebox_delete_vm",
+    description: "Supprime une machine virtuelle (Ultra/Delta uniquement).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "number", description: "Identifiant de la VM" },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "freebox_restart_vm",
+    description: "Redémarre une machine virtuelle (Ultra/Delta uniquement).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "number", description: "Identifiant de la VM" },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "freebox_get_vm_distros",
+    description: "Liste les distributions disponibles pour créer une VM (Ultra/Delta uniquement).",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
 ];
 
 // ─── Serveur MCP ───────────────────────────────────────────────────────────
@@ -924,7 +1190,10 @@ const server = new Server(
   { capabilities: { tools: {} } }
 );
 
-const VM_TOOL_NAMES = new Set(["freebox_get_vms", "freebox_start_vm", "freebox_stop_vm"]);
+const VM_TOOL_NAMES = new Set([
+  "freebox_get_vms", "freebox_start_vm", "freebox_stop_vm",
+  "freebox_create_vm", "freebox_delete_vm", "freebox_restart_vm", "freebox_get_vm_distros",
+]);
 
 async function getFilteredTools() {
   try {
@@ -1030,7 +1299,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     // DHCP
     case "freebox_get_dhcp":
       return safe(async () => ({
-        config: await client.getDHCPConfig(),
+        config: await client.getDhcpConfig(),
         leases: await client.getDHCPLeases(),
       }));
 
@@ -1347,6 +1616,122 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     case "freebox_get_airmedia_receivers":
       return safe(() => client.getAirmediaReceivers());
+
+    // DHCP CLEANUP (wiring existing methods)
+    case "freebox_get_dhcp_dynamic_leases":
+      return safe(() => client.getDhcpDynamicLeases());
+
+    case "freebox_update_dhcp_config": {
+      const config: Record<string, unknown> = {};
+      if (a.ip_range_start !== undefined) config.ip_range_start = a.ip_range_start;
+      if (a.ip_range_end !== undefined) config.ip_range_end = a.ip_range_end;
+      if (a.dns !== undefined) config.dns = a.dns;
+      if (a.gateway !== undefined) config.gateway = a.gateway;
+      if (a.enabled !== undefined) config.enabled = a.enabled;
+      return safe(() => client.updateDhcpConfig(config));
+    }
+
+    case "freebox_set_wifi_bss":
+      return safe(() => client.setWifiBss(a.bss_id as string, a.enabled as boolean));
+
+    // FILE SYSTEM (Phase 9)
+    case "freebox_get_file_info":
+      return safe(() => client.getFileInfo(a.path as string));
+
+    case "freebox_create_directory":
+      return safe(() => client.createDirectory(a.parent as string, a.dirname as string));
+
+    case "freebox_rename_file":
+      return safe(() => client.renameFile(a.src as string, a.dst as string));
+
+    case "freebox_move_files":
+      return safe(() => client.moveFiles(a.files as string[], a.dst as string));
+
+    case "freebox_copy_files":
+      return safe(() => client.copyFiles(a.files as string[], a.dst as string));
+
+    case "freebox_delete_files":
+      return safe(() => client.deleteFiles(a.files as string[]));
+
+    case "freebox_hash_file":
+      return safe(() => client.hashFile(a.path as string, (a.hash_type as string) ?? "md5"));
+
+    // CONNECTION & NETWORK CONFIG (Phase 10)
+    case "freebox_get_connection_config":
+      return safe(() => client.getConnectionConfig());
+
+    case "freebox_get_connection_logs":
+      return safe(() => client.getConnectionLogs());
+
+    case "freebox_get_ipv6_config":
+      return safe(() => client.getIpv6Config());
+
+    case "freebox_get_ftth_info":
+      return safe(() => client.getFtthInfo());
+
+    case "freebox_get_lan_config":
+      return safe(() => client.getLanConfig());
+
+    case "freebox_set_lan_config": {
+      const config: Record<string, unknown> = {};
+      if (a.ip !== undefined) config.ip = a.ip;
+      if (a.name !== undefined) config.name = a.name;
+      if (a.name_dns !== undefined) config.name_dns = a.name_dns;
+      if (a.mode !== undefined) config.mode = a.mode;
+      return safe(() => client.setLanConfig(config));
+    }
+
+    case "freebox_get_notifications":
+      return safe(() => client.getNotifications());
+
+    case "freebox_update_port_forwarding": {
+      const rule: Record<string, unknown> = {};
+      if (a.lan_ip !== undefined) rule.lan_ip = a.lan_ip;
+      if (a.lan_port !== undefined) rule.lan_port = a.lan_port;
+      if (a.wan_port_start !== undefined) rule.wan_port_start = a.wan_port_start;
+      if (a.wan_port_end !== undefined) rule.wan_port_end = a.wan_port_end;
+      if (a.ip_proto !== undefined) rule.ip_proto = a.ip_proto;
+      if (a.comment !== undefined) rule.comment = a.comment;
+      if (a.enabled !== undefined) rule.enabled = a.enabled;
+      return safe(() => client.updatePortForwarding(a.id as number, rule));
+    }
+
+    // WIFI & VM ADVANCED (Phase 11)
+    case "freebox_get_wifi_mac_filter":
+      return safe(() => client.getWifiMacFilter());
+
+    case "freebox_get_wifi_temp_disable":
+      return safe(() => client.getWifiTempDisableStatus());
+
+    case "freebox_set_wifi_temp_disable":
+      return safe(() => client.setWifiTempDisable(a.duration as number));
+
+    case "freebox_get_wifi_mlo_config":
+      return safe(() => client.getWifiMloConfig());
+
+    case "freebox_create_vm":
+      return safe(async () => {
+        await assertVmSupport();
+        return client.createVm(a as Record<string, unknown>);
+      });
+
+    case "freebox_delete_vm":
+      return safe(async () => {
+        await assertVmSupport();
+        return client.deleteVm(a.id as number);
+      });
+
+    case "freebox_restart_vm":
+      return safe(async () => {
+        await assertVmSupport();
+        return client.restartVm(a.id as number);
+      });
+
+    case "freebox_get_vm_distros":
+      return safe(async () => {
+        await assertVmSupport();
+        return client.getVmDistros();
+      });
 
     default:
       return err(`Outil inconnu: ${name}`);

@@ -1299,3 +1299,288 @@ test("Download file priority: set priority for torrent file", async () => {
     rmSync(tempDir, { recursive: true, force: true });
   }
 });
+
+test("DHCP cleanup: dynamic leases, config update, WiFi BSS toggle", async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "freebox-mcp-"));
+  const tokenFile = join(tempDir, "token.json");
+  process.env.FREEBOX_TOKEN_FILE = tokenFile;
+  const originalFetch = globalThis.fetch;
+
+  const responses = [
+    { api_version: "8.0" },
+    { success: true, result: { app_token: "token-c1", track_id: 20 } },
+    { success: true, result: { logged_in: false, challenge: "chc1" } },
+    { success: true, result: { session_token: "sessc1", permissions: { settings: true } } },
+    { success: true, result: [{ mac: "AA:BB:CC:DD:EE:FF", ip: "192.168.1.50", hostname: "phone" }] },
+    { success: true, result: { enabled: true, ip_range_start: "192.168.1.10" } },
+    { success: true, result: { enabled: true } },
+  ];
+
+  globalThis.fetch = (async () => {
+    const payload = responses.shift();
+    if (!payload) throw new Error("Unexpected fetch call");
+    return createJsonResponse(payload);
+  }) as typeof fetch;
+
+  try {
+    const client = new FreeboxClient({
+      host: "mafreebox.freebox.fr",
+      appId: "fr.freebox.mcp",
+      appName: "Freebox MCP",
+      appVersion: "1.5.0",
+      deviceName: "Claude AI",
+    });
+
+    await client.startAuthorization();
+
+    const leases = await client.getDhcpDynamicLeases();
+    assert.ok(Array.isArray(leases));
+
+    const config = await client.updateDhcpConfig({ ip_range_start: "192.168.1.10" });
+    assert.ok(config);
+
+    const bss = await client.setWifiBss("wifibss1", true);
+    assert.ok(bss);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.FREEBOX_TOKEN_FILE;
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("File system: info, mkdir, rename, move, copy, delete, hash", async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "freebox-mcp-"));
+  const tokenFile = join(tempDir, "token.json");
+  process.env.FREEBOX_TOKEN_FILE = tokenFile;
+  const originalFetch = globalThis.fetch;
+
+  const responses = [
+    { api_version: "8.0" },
+    { success: true, result: { app_token: "token-9a", track_id: 21 } },
+    { success: true, result: { logged_in: false, challenge: "ch9a" } },
+    { success: true, result: { session_token: "sess9a", permissions: { explorer: true } } },
+    { success: true, result: { name: "photo.jpg", size: 1024, type: "file" } },
+    { success: true, result: { path: "/Disque dur/NewDir" } },
+    { success: true, result: { src: "/Disque dur/old.txt", dst: "new.txt" } },
+    { success: true, result: { id: 1, type: "mv", state: "running" } },
+    { success: true, result: { id: 2, type: "cp", state: "running" } },
+    { success: true, result: { id: 3, type: "rm", state: "running" } },
+    { success: true, result: { id: 4, type: "hash", state: "running" } },
+  ];
+
+  globalThis.fetch = (async () => {
+    const payload = responses.shift();
+    if (!payload) throw new Error("Unexpected fetch call");
+    return createJsonResponse(payload);
+  }) as typeof fetch;
+
+  try {
+    const client = new FreeboxClient({
+      host: "mafreebox.freebox.fr",
+      appId: "fr.freebox.mcp",
+      appName: "Freebox MCP",
+      appVersion: "1.5.0",
+      deviceName: "Claude AI",
+    });
+
+    await client.startAuthorization();
+
+    const info = await client.getFileInfo("/Disque dur/photo.jpg");
+    assert.ok(info);
+    assert.equal((info as { name: string }).name, "photo.jpg");
+
+    const dir = await client.createDirectory("/Disque dur/", "NewDir");
+    assert.ok(dir);
+
+    const renamed = await client.renameFile("/Disque dur/old.txt", "new.txt");
+    assert.ok(renamed);
+
+    const moved = await client.moveFiles(["/Disque dur/file.txt"], "/Disque dur/Backup/");
+    assert.ok(moved);
+
+    const copied = await client.copyFiles(["/Disque dur/file.txt"], "/Disque dur/Backup/");
+    assert.ok(copied);
+
+    const deleted = await client.deleteFiles(["/Disque dur/old.txt"]);
+    assert.ok(deleted);
+
+    const hash = await client.hashFile("/Disque dur/photo.jpg", "sha256");
+    assert.ok(hash);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.FREEBOX_TOKEN_FILE;
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("Connection & network config: connection config, logs, IPv6, FTTH, LAN, notifications, port forwarding update", async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "freebox-mcp-"));
+  const tokenFile = join(tempDir, "token.json");
+  process.env.FREEBOX_TOKEN_FILE = tokenFile;
+  const originalFetch = globalThis.fetch;
+
+  const responses = [
+    { api_version: "8.0" },
+    { success: true, result: { app_token: "token-10a", track_id: 22 } },
+    { success: true, result: { logged_in: false, challenge: "ch10a" } },
+    { success: true, result: { session_token: "sess10a", permissions: { settings: true } } },
+    { success: true, result: { type: "ethernet", ping: true, remote_access: false } },
+    { success: true, result: [{ date: 1700000000, type: "link_up" }] },
+    { success: true, result: { ipv6_enabled: true, delegated_prefix: "2a01::" } },
+    { success: true, result: { sfp_present: true, sfp_serial: "ABC123" } },
+    { success: true, result: { ip: "192.168.1.254", name: "Freebox", mode: "router" } },
+    { success: true, result: { ip: "192.168.1.254" } },
+    { success: true, result: [{ id: 1, type: "update_available", msg: "Mise à jour disponible" }] },
+    { success: true, result: { id: 1, enabled: true, lan_ip: "192.168.1.100" } },
+  ];
+
+  globalThis.fetch = (async () => {
+    const payload = responses.shift();
+    if (!payload) throw new Error("Unexpected fetch call");
+    return createJsonResponse(payload);
+  }) as typeof fetch;
+
+  try {
+    const client = new FreeboxClient({
+      host: "mafreebox.freebox.fr",
+      appId: "fr.freebox.mcp",
+      appName: "Freebox MCP",
+      appVersion: "1.5.0",
+      deviceName: "Claude AI",
+    });
+
+    await client.startAuthorization();
+
+    const connConfig = await client.getConnectionConfig();
+    assert.ok(connConfig);
+
+    const logs = await client.getConnectionLogs();
+    assert.ok(Array.isArray(logs));
+
+    const ipv6 = await client.getIpv6Config();
+    assert.ok(ipv6);
+
+    const ftth = await client.getFtthInfo();
+    assert.ok(ftth);
+
+    const lanConfig = await client.getLanConfig();
+    assert.ok(lanConfig);
+    assert.equal((lanConfig as { ip: string }).ip, "192.168.1.254");
+
+    const lanUpdated = await client.setLanConfig({ ip: "192.168.1.254" });
+    assert.ok(lanUpdated);
+
+    const notifications = await client.getNotifications();
+    assert.ok(Array.isArray(notifications));
+
+    const portUpdated = await client.updatePortForwarding(1, { enabled: true, lan_ip: "192.168.1.100" });
+    assert.ok(portUpdated);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.FREEBOX_TOKEN_FILE;
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("WiFi advanced: MAC filter, temp disable, MLO config", async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "freebox-mcp-"));
+  const tokenFile = join(tempDir, "token.json");
+  process.env.FREEBOX_TOKEN_FILE = tokenFile;
+  const originalFetch = globalThis.fetch;
+
+  const responses = [
+    { api_version: "8.0" },
+    { success: true, result: { app_token: "token-11a", track_id: 23 } },
+    { success: true, result: { logged_in: false, challenge: "ch11a" } },
+    { success: true, result: { session_token: "sess11a", permissions: { settings: true } } },
+    { success: true, result: [{ mac: "AA:BB:CC:DD:EE:FF", comment: "allowed" }] },
+    { success: true, result: { remaining: 0, active: false } },
+    { success: true, result: { remaining: 3600, active: true } },
+    { success: true, result: { enabled: true, links: [{ id: "mlo1" }] } },
+  ];
+
+  globalThis.fetch = (async () => {
+    const payload = responses.shift();
+    if (!payload) throw new Error("Unexpected fetch call");
+    return createJsonResponse(payload);
+  }) as typeof fetch;
+
+  try {
+    const client = new FreeboxClient({
+      host: "mafreebox.freebox.fr",
+      appId: "fr.freebox.mcp",
+      appName: "Freebox MCP",
+      appVersion: "1.5.0",
+      deviceName: "Claude AI",
+    });
+
+    await client.startAuthorization();
+
+    const macFilter = await client.getWifiMacFilter();
+    assert.ok(Array.isArray(macFilter));
+
+    const tempStatus = await client.getWifiTempDisableStatus();
+    assert.ok(tempStatus);
+    assert.equal((tempStatus as { active: boolean }).active, false);
+
+    const tempDisable = await client.setWifiTempDisable(3600);
+    assert.ok(tempDisable);
+
+    const mlo = await client.getWifiMloConfig();
+    assert.ok(mlo);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.FREEBOX_TOKEN_FILE;
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("VM advanced: create, restart, delete, distros", async () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "freebox-mcp-"));
+  const tokenFile = join(tempDir, "token.json");
+  process.env.FREEBOX_TOKEN_FILE = tokenFile;
+  const originalFetch = globalThis.fetch;
+
+  const responses = [
+    { api_version: "8.0" },
+    { success: true, result: { app_token: "token-11b", track_id: 24 } },
+    { success: true, result: { logged_in: false, challenge: "ch11b" } },
+    { success: true, result: { session_token: "sess11b", permissions: { settings: true } } },
+    { success: true, result: { id: 1, name: "test-vm", status: "stopped" } },
+    { success: true },
+    { success: true },
+    { success: true, result: [{ name: "Debian 12", url: "https://example.com/debian12.qcow2" }] },
+  ];
+
+  globalThis.fetch = (async () => {
+    const payload = responses.shift();
+    if (!payload) throw new Error("Unexpected fetch call");
+    return createJsonResponse(payload);
+  }) as typeof fetch;
+
+  try {
+    const client = new FreeboxClient({
+      host: "mafreebox.freebox.fr",
+      appId: "fr.freebox.mcp",
+      appName: "Freebox MCP",
+      appVersion: "1.5.0",
+      deviceName: "Claude AI",
+    });
+
+    await client.startAuthorization();
+
+    const vm = await client.createVm({ name: "test-vm", vcpus: 2, memory: 1024 });
+    assert.ok(vm);
+
+    await client.restartVm(1);
+
+    await client.deleteVm(1);
+
+    const distros = await client.getVmDistros();
+    assert.ok(Array.isArray(distros));
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.FREEBOX_TOKEN_FILE;
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});

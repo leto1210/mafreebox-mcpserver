@@ -2,6 +2,68 @@
 
 All notable changes to this project are documented here.
 
+## [1.5.0] - 2026-05-29
+
+### Phase 9 — File System Operations + Cleanup (10 new tools)
+
+Synced with [HGHugo/FreeboxOS-Ultra-Dashboard](https://github.com/HGHugo/FreeboxOS-Ultra-Dashboard) to cover missing API endpoints.
+
+#### File System (7 tools)
+- `freebox_get_file_info` - Get file/folder metadata (size, modified, type)
+- `freebox_create_directory` - Create a directory on the Freebox disk
+- `freebox_rename_file` - Rename a file or folder
+- `freebox_move_files` - Move file(s) to a different directory
+- `freebox_copy_files` - Copy file(s) to a different directory
+- `freebox_delete_files` - Delete file(s)
+- `freebox_hash_file` - Compute hash (MD5/SHA1/SHA256) of a file
+
+#### Cleanup (3 tools wired from existing methods)
+- `freebox_get_dhcp_dynamic_leases` - List active auto-assigned DHCP leases
+- `freebox_update_dhcp_config` - Update DHCP server settings (IP range, DNS, gateway)
+- `freebox_set_wifi_bss` - Enable/disable individual WiFi BSS per band
+
+#### Code cleanup
+- Removed duplicate `getDHCPConfig()` method (kept `getDhcpConfig()` with consistent naming)
+- Extracted `encodeFsPath()` helper for file system path encoding
+
+### Phase 10 — Connection & Network Config (8 new tools)
+
+#### Connection Config (4 tools)
+- `freebox_get_connection_config` - Get internet connection configuration
+- `freebox_get_connection_logs` - Get connection event logs
+- `freebox_get_ipv6_config` - Get IPv6 configuration
+- `freebox_get_ftth_info` - Get FTTH (fiber) link info (optical power, attenuation)
+
+#### LAN Config (2 tools)
+- `freebox_get_lan_config` - Get LAN configuration (IP, mode, name)
+- `freebox_set_lan_config` - Update LAN configuration
+
+#### Other (2 tools)
+- `freebox_get_notifications` - Get Freebox system notifications
+- `freebox_update_port_forwarding` - Update an existing port forwarding rule
+
+### Phase 11 — WiFi & VM Advanced (8 new tools)
+
+#### WiFi Advanced (4 tools)
+- `freebox_get_wifi_mac_filter` - Get WiFi MAC address filter rules
+- `freebox_get_wifi_temp_disable` - Get WiFi temporary disable status
+- `freebox_set_wifi_temp_disable` - Temporarily disable WiFi for a duration
+- `freebox_get_wifi_mlo_config` - Get WiFi 7 MLO (Multi Link Operation) configuration
+
+#### VM Advanced (4 tools, Ultra/Delta only)
+- `freebox_create_vm` - Create a new virtual machine
+- `freebox_delete_vm` - Delete a virtual machine
+- `freebox_restart_vm` - Restart a virtual machine
+- `freebox_get_vm_distros` - List available VM distributions
+
+### Improvements
+- Tool count: 90 → 116 (+26 tools across 3 phases)
+- API coverage significantly expanded, synced with FreeboxOS-Ultra-Dashboard
+- Test suite: 27 → 32 tests (+5)
+- Zero breaking changes
+
+---
+
 ## [1.4.0] - 2026-05-17
 
 ### Phase 6 - Quick Wins (12 new tools)
@@ -241,7 +303,9 @@ All notable changes to this project are documented here.
 
 | Version | Status | Breaking Changes |
 |---------|--------|------------------|
-| v1.3.0 | ✅ Production | None |
+| v1.5.0 | ✅ Production | None |
+| v1.4.0 | ✅ Stable | None |
+| v1.3.0 | ✅ Stable | None |
 | v1.2.0 | ✅ Stable | None |
 | v1.1.2 | ✅ Stable | None |
 | v1.0.0 | ✅ Legacy | N/A |
@@ -256,10 +320,17 @@ All notable changes to this project are documented here.
 - ✅ Phase 3: Model detection & capability filtering
 - ✅ Phase 4: High-value dashboard features
 - ✅ Phase 5: Extended test coverage
+- ✅ Phase 6: Quick wins (FTP, Switch, LCD, Share links, AirMedia)
+- ✅ Phase 7: High-value features (VPN, Parental, DMZ/Firewall)
+- ✅ Phase 8: Extended coverage (TV/PVR, Contacts, WiFi WPS)
+- ✅ Phase 9: File system operations + cleanup
+- ✅ Phase 10: Connection & network config
+- ✅ Phase 11: WiFi & VM advanced
 
 ### Future (Potential)
-- WiFi advanced (WPS, temporary disable, MLO)
-- DHCP additional features (dynamic lease management)
+- Network control profiles (per-device access rules)
+- VPN user CRUD (create/delete users)
+- PVR write operations (schedule/delete recordings)
+- Parental filter CRUD
 - Download advanced (binary torrent upload)
-- Statistics & monitoring (extended RRD support)
-- Integration with FreeboxOS-Ultra-Dashboard profiling
+- WiFi custom keys (guest network key management)
