@@ -51,7 +51,7 @@ npm run build
 docker pull ghcr.io/leto1210/mafreebox-mcpserver:latest
 ```
 
-L'image officielle utilise **Node 25 Alpine**.
+L'image officielle utilise **Node 26 Alpine**.
 
 Ou construire depuis les sources :
 
@@ -185,9 +185,9 @@ Redémarrez Claude Desktop.
 
 ---
 
-## Outils MCP disponibles (49 outils)
+## Outils MCP disponibles (116 outils)
 
-> **Note**: Les outils VM sont automatiquement masqués si le modèle détecté ne les supporte pas. Phase 4 (v1.3.0) ajoute 18 nouveaux outils pour DHCP, WiFi avancé et statistiques téléchargement.
+> **Note**: Les outils VM sont automatiquement masqués si le modèle détecté ne les supporte pas.
 
 ### 🔐 Authentification (3 outils)
 | Outil | Description |
@@ -196,13 +196,14 @@ Redémarrez Claude Desktop.
 | `freebox_check_authorization` | Vérifie si l'autorisation a été accordée |
 | `freebox_reset_authorization` | Réinitialise le token local pour relancer un enregistrement propre |
 
-### 🌐 Connexion & Système (4 outils)
+### 🌐 Connexion & Système (5 outils)
 | Outil | Description |
 |-------|-------------|
 | `freebox_get_connection` | État de la connexion internet, IP publique, débits |
 | `freebox_get_system` | Températures, uptime, firmware, mémoire |
 | `freebox_get_capabilities` | Modèle détecté + capacités (VM, Wi‑Fi 6GHz/7, stockage) |
 | `freebox_reboot` | Redémarre la Freebox |
+| `freebox_get_stats` | Statistiques RRD (débit, températures, DSL) |
 
 ### 🖥️ Réseau local (2 outils)
 | Outil | Description |
@@ -210,7 +211,7 @@ Redémarrez Claude Desktop.
 | `freebox_get_lan_hosts` | Liste des appareils connectés |
 | `freebox_wake_on_lan` | Réveille un appareil par son adresse MAC |
 
-### 📶 Wi-Fi (11 outils)
+### 📶 Wi-Fi (18 outils)
 | Outil | Description |
 |-------|-------------|
 | `freebox_get_wifi` | Configuration Wi-Fi globale |
@@ -224,6 +225,41 @@ Redémarrez Claude Desktop.
 | `freebox_delete_wifi_guest_network` | Supprime un réseau invité |
 | `freebox_get_wifi_planning` | Calendrier d'activation WiFi |
 | `freebox_set_wifi_planning` | Configure le calendrier WiFi |
+| `freebox_get_wifi_wps_sessions` | Sessions WPS en cours |
+| `freebox_start_wifi_wps` | Démarre une session WPS |
+| `freebox_stop_wifi_wps` | Arrête la session WPS |
+| `freebox_set_wifi_bss` | Active/désactive un BSS WiFi par bande |
+| `freebox_get_wifi_mac_filter` | Règles de filtrage MAC WiFi |
+| `freebox_get_wifi_temp_disable` | Statut de désactivation temporaire WiFi |
+| `freebox_set_wifi_temp_disable` | Désactive temporairement le WiFi |
+| `freebox_get_wifi_mlo_config` | Configuration WiFi 7 MLO (Multi Link Operation) |
+
+### 🔧 DHCP (8 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_dhcp` | Config DHCP + baux actifs |
+| `freebox_update_dhcp_config` | Met à jour la configuration DHCP (plage IP, DNS, passerelle) |
+| `freebox_get_dhcp_dynamic_leases` | Baux DHCP dynamiques actifs |
+| `freebox_get_dhcp_static_leases` | Adresses IP fixes assignées |
+| `freebox_add_dhcp_static_lease` | Ajoute une IP fixe (MAC) |
+| `freebox_update_dhcp_static_lease` | Modifie une assignation IP |
+| `freebox_delete_dhcp_static_lease` | Supprime une IP fixe |
+
+### 🔧 Ports & NAT (4 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_port_forwarding` | Règles de redirection de ports |
+| `freebox_add_port_forwarding` | Ajoute une règle NAT |
+| `freebox_update_port_forwarding` | Modifie une règle NAT existante |
+| `freebox_delete_port_forwarding` | Supprime une règle NAT |
+
+### 👨‍👧 Contrôle parental (4 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_parental` | Configuration contrôle parental |
+| `freebox_list_parental_profiles` | Liste des profils parentaux |
+| `freebox_get_parental_profile` | Détails d'un profil (horaires, filtres) |
+| `freebox_update_parental_profile` | Active/désactive ou configure un profil |
 
 ### ⬇️ Téléchargements (12 outils)
 | Outil | Description |
@@ -233,71 +269,153 @@ Redémarrez Claude Desktop.
 | `freebox_pause_download` | Met en pause |
 | `freebox_resume_download` | Reprend |
 | `freebox_delete_download` | Supprime |
-| `freebox_delete_downloads` | Supprime tous les téléchargements |
 | `freebox_get_download_stats` | Statistiques globales (bytes, nb torrents) |
 | `freebox_get_downloads_config` | Configuration des téléchargements |
 | `freebox_get_download_trackers` | Trackers d'un torrent (seeders/leechers) |
-| `freebox_get_download_peers` | Pairs connectées (IP, pays, débit) |
+| `freebox_get_download_peers` | Pairs connectés (IP, pays, débit) |
 | `freebox_get_download_files` | Fichiers d'un torrent (taille, progression) |
 | `freebox_set_download_file_priority` | Définit la priorité de téléchargement |
 
-### 📞 Téléphonie (3 outils)
+### 📞 Téléphonie (2 outils)
 | Outil | Description |
 |-------|-------------|
 | `freebox_get_calls` | Journal d'appels (entrants, sortants, manqués) |
 | `freebox_mark_call_read` | Marque un appel manqué comme lu |
-| `freebox_get_contacts` | Répertoire téléphonique |
 
-### 📁 Fichiers (1 outil)
+### 📇 Contacts (5 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_contacts` | Répertoire téléphonique |
+| `freebox_get_contact` | Détails d'un contact |
+| `freebox_create_contact` | Crée un contact |
+| `freebox_update_contact` | Modifie un contact |
+| `freebox_delete_contact` | Supprime un contact |
+
+### 📁 Fichiers (8 outils)
 | Outil | Description |
 |-------|-------------|
 | `freebox_list_files` | Explore les fichiers du disque Freebox |
+| `freebox_get_file_info` | Métadonnées d'un fichier (taille, date, type) |
+| `freebox_create_directory` | Crée un répertoire |
+| `freebox_rename_file` | Renomme un fichier ou dossier |
+| `freebox_move_files` | Déplace des fichiers |
+| `freebox_copy_files` | Copie des fichiers |
+| `freebox_delete_files` | Supprime des fichiers |
+| `freebox_hash_file` | Calcule le hash d'un fichier (MD5/SHA1/SHA256) |
 
-### 🔧 Réseau - DHCP (5 outils)
-| Outil | Description |
-|-------|-------------|
-| `freebox_get_dhcp` | Config DHCP + baux actifs |
-| `freebox_get_dhcp_static_leases` | Adresses IP fixes assignées |
-| `freebox_add_dhcp_static_lease` | Ajoute une IP fixe (MAC) |
-| `freebox_update_dhcp_static_lease` | Modifie une assignation IP |
-| `freebox_delete_dhcp_static_lease` | Supprime une IP fixe |
-
-### 🔧 Réseau - Ports (3 outils)
-| Outil | Description |
-|-------|-------------|
-| `freebox_get_port_forwarding` | Règles de redirection de ports |
-| `freebox_add_port_forwarding` | Ajoute une règle NAT |
-| `freebox_delete_port_forwarding` | Supprime une règle NAT |
-
-### 👨‍👧 Contrôle parental (1 outil)
-| Outil | Description |
-|-------|-------------|
-| `freebox_get_parental` | Profils et filtres de contrôle parental |
-
-### 💻 Machines virtuelles (3 outils, Ultra/Delta uniquement)
+### 💻 Machines virtuelles (7 outils, Ultra/Delta uniquement)
 | Outil | Description |
 |-------|-------------|
 | `freebox_get_vms` | Liste des VMs et leur état |
 | `freebox_start_vm` | Démarre une VM |
 | `freebox_stop_vm` | Arrête une VM |
+| `freebox_create_vm` | Crée une VM |
+| `freebox_delete_vm` | Supprime une VM |
+| `freebox_restart_vm` | Redémarre une VM |
+| `freebox_get_vm_distros` | Distributions disponibles |
 
-### 💾 Infrastructure (3 outils)
+### 🔌 FTP (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_ftp_config` | Configuration du serveur FTP |
+| `freebox_set_ftp_config` | Modifie la configuration FTP |
+
+### 🔀 Switch (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_switch_status` | État des ports physiques (lien, vitesse) |
+| `freebox_get_switch_port_stats` | Statistiques de trafic par port |
+
+### 🖥️ LCD (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_lcd_config` | Configuration de l'écran LCD |
+| `freebox_set_lcd_config` | Modifie la configuration LCD |
+
+### 🔗 Liens de partage (4 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_list_share_links` | Liste des liens de partage |
+| `freebox_create_share_link` | Crée un lien de partage |
+| `freebox_get_share_link` | Détails d'un lien de partage |
+| `freebox_delete_share_link` | Supprime un lien de partage |
+
+### 📡 AirMedia (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_airmedia_config` | Configuration AirMedia (AirPlay) |
+| `freebox_get_airmedia_receivers` | Récepteurs AirMedia sur le réseau |
+
+### 🔒 VPN Serveur (6 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_list_vpn_servers` | Serveurs VPN (OpenVPN, WireGuard, L2TP) |
+| `freebox_get_vpn_server_config` | Configuration détaillée d'un serveur VPN |
+| `freebox_start_vpn_server` | Démarre un serveur VPN |
+| `freebox_stop_vpn_server` | Arrête un serveur VPN |
+| `freebox_list_vpn_server_users` | Utilisateurs autorisés sur un serveur VPN |
+| `freebox_get_vpn_connections` | Connexions VPN actives |
+
+### 🔑 VPN Client (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_list_vpn_clients` | Configurations VPN client |
+| `freebox_get_vpn_client_status` | Statut de connexion VPN client |
+
+### 🛡️ DMZ & Firewall (4 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_dmz_config` | Configuration DMZ |
+| `freebox_set_dmz_config` | Configure ou désactive la DMZ |
+| `freebox_list_nat_rules` | Règles NAT/firewall entrantes |
+| `freebox_list_upnp_redirections` | Redirections UPnP IGD actives |
+
+### 📺 TV & PVR (6 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_list_tv_channels` | Chaînes TV disponibles |
+| `freebox_list_tv_bouquets` | Bouquets de chaînes |
+| `freebox_get_epg` | Guide des programmes TV |
+| `freebox_get_pvr_config` | Configuration de l'enregistreur |
+| `freebox_list_pvr_recordings` | Enregistrements programmés |
+| `freebox_list_pvr_finished` | Enregistrements terminés |
+
+### 🌐 Connexion & Réseau (4 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_connection_config` | Configuration de la connexion internet |
+| `freebox_get_connection_logs` | Logs d'événements connexion |
+| `freebox_get_ipv6_config` | Configuration IPv6 |
+| `freebox_get_ftth_info` | Infos fibre FTTH (puissance optique, atténuation) |
+
+### 🏠 LAN Config (2 outils)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_lan_config` | Configuration LAN (IP, mode, nom) |
+| `freebox_set_lan_config` | Modifie la configuration LAN |
+
+### 🔔 Notifications (1 outil)
+| Outil | Description |
+|-------|-------------|
+| `freebox_get_notifications` | Notifications système Freebox |
+
+### 💾 Stockage (2 outils)
 | Outil | Description |
 |-------|-------------|
 | `freebox_get_storage` | Disques connectés, espace, état SMART |
 | `freebox_get_freeplug` | État des adaptateurs CPL |
-| `freebox_get_stats` | Statistiques RRD (débit, températures, DSL) |
 
 ---
 
 ## Historique des versions
 
-| Version | Fonctionnalités clés | Tests |
-|---------|---------------------|-------|
-| v1.3.0 | Phase 4-5: DHCP static leases, WiFi guest/advanced, Download stats (18 tools) | 14/14 ✅ |
-| v1.2.0 | Phase 3: Model detection, capability caching, VM tool gating | 9/9 ✅ |
-| v1.2.0 | Phase 2: Auth reset, permission guidance | 7/7 ✅ |
-| v1.1.2 | Phase 1: HTTP hardening, JSON safety, session retry, download fix | 5/5 ✅ |
+| Version | Fonctionnalités clés | Outils | Tests |
+|---------|---------------------|--------|-------|
+| v1.5.0 | Phase 9-11: File system, connection/network config, WiFi/VM advanced | 116 | 32/32 ✅ |
+| v1.4.0 | Phase 6-8: FTP, Switch, LCD, Share links, VPN, Parental, TV/PVR, Contacts, WPS | 90 | 27/27 ✅ |
+| v1.3.0 | Phase 4-5: DHCP static leases, WiFi guest/advanced, Download stats | 49 | 14/14 ✅ |
+| v1.2.0 | Phase 2-3: Auth reset, model detection, capability caching | 31 | 9/9 ✅ |
+| v1.1.2 | Phase 1: HTTP hardening, JSON safety, session retry | 29 | 5/5 ✅ |
 
 ---
 
@@ -309,10 +427,10 @@ Claude Desktop
      │ MCP (stdio)
      ▼
 freebox-mcp (Node.js)
-  ├── src/index.ts             # Serveur MCP + 49 outils
-  ├── src/freeboxClient.ts     # Client API Freebox (auth HMAC-SHA1, 40+ endpoints)
-  ├── src/freeboxClient.test.ts # 14 tests (auth, session, model, Phase 4)
-  └── Dockerfile               # Image Docker (Node 25-Alpine)
+  ├── src/index.ts             # Serveur MCP + 116 outils
+  ├── src/freeboxClient.ts     # Client API Freebox (auth HMAC-SHA1, 90+ endpoints)
+  ├── src/freeboxClient.test.ts # 32 tests (auth, session, model, Phases 4-11)
+  └── Dockerfile               # Image Docker (Node 26-Alpine)
      │
      │ HTTP (réseau local uniquement)
      ▼
